@@ -1,21 +1,54 @@
+<div align="center">
+
 # KaxaNuk Data Curator
 
-|                                                                                                                                                                                                                                                                                                                                                                                |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue?logo=python&logoColor=ffdd54)](https://www.python.org) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build Status](https://github.com/alanvaa06/Data-Curator/actions/workflows/main.yml/badge.svg)](https://github.com/alanvaa06/Data-Curator/actions/workflows/main.yml) |
+**Download, validate, homogenize and combine financial stock data and macro series from multiple providers into clean, point-in-time datasets.**
+
+[![Build Status](https://github.com/alanvaa06/Data-Curator/actions/workflows/main.yml/badge.svg)](https://github.com/alanvaa06/Data-Curator/actions/workflows/main.yml)
+[![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue?logo=python&logoColor=ffdd54)](https://www.python.org)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Docker](https://img.shields.io/badge/docker-ghcr.io%2Fkaxanuk%2Fdata--curator-2496ed?logo=docker&logoColor=white)](#running-on-docker)
+[![Pandas](https://img.shields.io/badge/pandas-2.2%2B-150458?logo=pandas&logoColor=white)](pyproject.toml)
+[![DuckDB](https://img.shields.io/badge/DuckDB-output-fff000?logo=duckdb&logoColor=black)](CHANGELOG.md)
+
+[Features](#features) · [How it works](#how-it-works) · [Providers](#supported-data-providers) · [Local Python](#running-on-local-python) · [Docker](#running-on-docker) · [Customization](#customization) · [Roadmap](#the-road-to-v10) · [Credits](#credits)
+
+</div>
+
+---
 
 Component library for downloading, validating, homogenizing, and combining financial stocks' data from different data providers.
-Can be run in standalone mode, configurable through a browser-based parameter panel, or as a component of a larger Python-based system. 
+Can be run in standalone mode, configurable through a browser-based parameter panel, or as a component of a larger Python-based system.
 
-Features:
-* **Configurable** from a browser-based parameter panel (backed by a JSON file), or directly in a Python script. Docker image also available.
-* Fully readable and specific **tag names**, homogenized between data providers, based on the US GAAP taxonomy. Switch between data providers without changing your code.
-* Automatically validates market and fundamental data, discarding datasets that make no sense (like high price below low, etc.) or can't guarantee point-in-time validity (like amended statements).
-* Easily create your own **calculated feature functions** without need for Numpy or Pandas (though you can also use those if you want to).
-* **Output** to CSV or Parquet files, or to in-memory Pandas Dataframes for further processing.
-* Completely **extensible architecture**: implement your own data providers, feature combinations, and output handlers on top of clear, stable interfaces.
-* Readable, well-documented, and tested **code**.
+## Features
 
+| | |
+| --- | --- |
+| **Configurable** | From a browser-based parameter panel (backed by a JSON file), or directly in a Python script. Docker image also available. |
+| **Homogenized tags** | Fully readable and specific tag names, homogenized between data providers, based on the US GAAP taxonomy. Switch between data providers without changing your code. |
+| **Validated data** | Automatically validates market and fundamental data, discarding datasets that make no sense (like high price below low, etc.) or can't guarantee point-in-time validity (like amended statements). |
+| **Calculated features** | Easily create your own calculated feature functions without need for Numpy or Pandas (though you can also use those if you want to). |
+| **Macro series** | 1294 curated `e_*` columns across 44 economies from Banxico SIE, INEGI, FRED and DBnomics, forward-filled onto every ticker's dates. |
+| **Flexible output** | CSV, Parquet or a single DuckDB database file, or in-memory Pandas DataFrames for further processing. |
+| **Extensible architecture** | Implement your own data providers, feature combinations, and output handlers on top of clear, stable interfaces. |
+| **Quality code** | Readable, well-documented, and tested. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    CFG["Parameter panel<br/>or JSON / Python config"] --> DC["Data Curator"]
+    subgraph Providers
+        EQ["Equity: FMP, LSEG Workspace,<br/>Yahoo Finance extension"]
+        MA["Macro: Banxico SIE, INEGI,<br/>FRED, DBnomics"]
+    end
+    EQ --> DC
+    MA --> DC
+    DC -->|"validate"| V["Point-in-time checks"]
+    V -->|"homogenize"| T["US GAAP-based tags"]
+    T --> F["Calculated features c_*<br/>macro columns e_*"]
+    F --> O["Output: CSV, Parquet,<br/>DuckDB, in-memory DataFrames"]
+```
 
 ## Documentation
 Full documentation sources live in [docs/source](docs/source); build them locally with `pdm run docs html`.
@@ -178,3 +211,12 @@ like economic indicators, alternative data, financial indices and benchmarks, et
 
 Once Data Blocks are implemented, we will rapidly make any necessary adjustments to the public API, and when we're
 happy with it, we will work on finalizing the version 1.0 release.
+
+
+## Credits
+
+Built on the KaxaNuk Data Curator (copyright KaxaNuk SC; authors listed in [`pyproject.toml`](pyproject.toml): KaxaNuk, Rinku Kazeno, Ruben Flores, Arturo Aguilar). This repository is a standalone development by Alan Vazquez, CFA ([@alanvaa06](https://github.com/alanvaa06)).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
